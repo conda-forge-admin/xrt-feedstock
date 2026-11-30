@@ -1,45 +1,51 @@
 {% set name = "xrt" %}
-{% set version = "1.6.1" %}
+{% set version = "2.0.0" %}
 
 package:
   name: {{ name|lower }}
   version: {{ version }}
 
 source:
-  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.zip
-  sha256: 6af7ce13bb10942c1f8bad3028bd78986398d230da7babac1e23ad57656abfd1
-  # TODO: remove the patch after https://github.com/kklmn/xrt/pull/42 is accepted/merged/released.
-  patches:
-    - 0000-entry-points.patch
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: e0f7044327d8b0155bfb1d71c9a6487565433192d7b6e9b5187647878d6fdcfc
 
 build:
-  number: 1
-  script: {{ PYTHON }} -m pip install . --no-deps -vv
+  number: 0
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
   entry_points:
     - {{ name }} = {{ name }}.gui.xrtQookStart:main
-  skip: true  # [py<36]
+    - xrtQook = {{ name }}.gui.xrtQookStart:main
+  skip: true  # [py<39]
 
 requirements:
   host:
     - python
     - pip
-    - setuptools
+    - setuptools >=77
+    - wheel
   run:
-    - python
+    - python >=3.9
+    - colorama
     - distro
-    - freeglut  # [not osx]
-    - matplotlib-base
-    - numpy
+    - freetype-py
+    - matplotlib-base >=2.0.0
+    - numpy >=1.8.0
+    - numpy-stl
     - pocl  # [not win]
     - pyopencl
     - pyopengl
-    - pyqt
+    - pyqt >=5,<6
     - pyqtwebengine
-    - scipy
-    - sphinx
+    - qtpy
+    - qtpynodeeditor
+    - scipy >=0.17.0
+    - siphash24
+    - sphinx >=1.6.2
+    - sphinxcontrib-jquery
 
 test:
   imports:
+    - stl
     - xrt
     - xrt.backends
     - xrt.backends.raycing
@@ -48,12 +54,8 @@ test:
     - xrt.gui.xrtGlow
     - xrt.gui.xrtQook
   commands:
-    - which xrtQookStart.py  # [not win]
-    - which xrt              # [not win]
-    - ls -la $(which xrt)    # [not win]
-    - cat $(which xrt)       # [not win]
-    - where xrtQookStart.py  # [win]
-    - where xrt              # [win]
+    - xrt --help
+    - xrtQook --help
 
 about:
   home: https://xrt.readthedocs.io
