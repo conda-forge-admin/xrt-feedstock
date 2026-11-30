@@ -18,13 +18,15 @@ build:
   skip: true  # [py<39]
 
 requirements:
+  build:
+    - {{ stdlib('c') }}  # [osx]
   host:
     - python
     - pip
     - setuptools >=77
     - wheel
   run:
-    - python >=3.9
+    - python
     - colorama
     - distro
     - freetype-py
